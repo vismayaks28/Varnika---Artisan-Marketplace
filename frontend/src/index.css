@@ -39,3 +39,42 @@
     @apply rounded-md border border-ivory-border bg-white shadow-sm;
   }
 }
+
+/* Editorial Architectural Silhouettes & Scroll Reveal Animations */
+.arch-frame {
+  border-radius: 9999px 9999px 1rem 1rem;
+}
+
+.leaf-card {
+  border-radius: 2.75rem 0.5rem 2.75rem 0.5rem;
+}
+
+.pebble-frame {
+  border-radius: 58% 42% 48% 52% / 46% 54% 46% 54%;
+}
+
+.reveal-section {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.stagger-1 { transition-delay: 80ms; }
+.stagger-2 { transition-delay: 160ms; }
+.stagger-3 { transition-delay: 240ms; }
+.stagger-4 { transition-delay: 320ms; }
+
+@keyframes subtleFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.animate-float-slow {
+  animation: subtleFloat 6s ease-in-out infinite;
+}

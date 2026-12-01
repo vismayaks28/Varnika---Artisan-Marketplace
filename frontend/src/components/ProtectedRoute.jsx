@@ -1,22 +1,22 @@
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Loading from './Loading';
 
-export default function ProtectedRoute({ children, allowedRole }) {
-  const { user, loading, isAuthenticated } = useAuth();
-  const location = useLocation();
+export default function ProtectedRoute({ allowedRole, children }) {
+  const { user, isAuthenticated, loading } = useAuth();
 
-  if (loading) {
-    return <Loading text="Verifying session..." />;
-  }
+  if (loading) return <Loading text="Verifying session..." />;
 
-  if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+  if (!isAuthenticated || !user) {
+    if (allowedRole === 'admin') return <Navigate to="/admin/login" replace />;
+    if (allowedRole === 'seller') return <Navigate to="/seller/login" replace />;
+    return <Navigate to="/login" replace />;
   }
 
   if (allowedRole && user.role !== allowedRole) {
-    const redirectPath = user.role === 'seller' ? '/seller/dashboard' : '/buyer/dashboard';
-    return <Navigate to={redirectPath} replace />;
+    if (user.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
+    if (user.role === 'seller') return <Navigate to="/seller/dashboard" replace />;
+    return <Navigate to="/buyer/dashboard" replace />;
   }
 
   return children;

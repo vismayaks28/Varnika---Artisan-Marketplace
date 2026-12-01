@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, BadgeCheck, MapPin, Award, Globe } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, Clock, MapPin, Award, Globe } from 'lucide-react';
 import { productApi } from '../../../api/productApi';
 import { extractApiError, resolveImageUrl } from '../../../utils/formatters';
 import ProductCard from '../../../components/ProductCard';
@@ -38,40 +38,45 @@ export default function BrandDetails() {
         className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-ink"
       >
         <ArrowLeft className="h-4 w-4" />
-        Back to All Brands
+        Back to All Artisans &amp; Brands
       </Link>
 
-      {/* Brand Header Banner */}
-      <div className="card-surface mt-6 p-6 sm:p-8">
+      {/* Editorial Studio Header */}
+      <div className="card-surface mt-6 bg-gradient-to-r from-[#F4EDE2] to-white p-6 sm:p-10">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
           {brand.brand_logo ? (
             <img
               src={resolveImageUrl(brand.brand_logo)}
               alt={brand.brand_name}
-              className="h-24 w-24 shrink-0 rounded-lg border border-ivory-border object-cover"
+              className="h-24 w-24 shrink-0 rounded-tl-3xl rounded-br-3xl border border-ivory-border object-cover shadow-sm"
             />
           ) : (
-            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-lg bg-terracotta-light font-serif text-3xl font-bold text-terracotta">
+            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-tl-3xl rounded-br-3xl bg-terracotta-light font-serif text-3xl font-bold text-terracotta">
               {brand.brand_name?.[0]?.toUpperCase() || 'V'}
             </div>
           )}
 
           <div className="flex-1">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="font-serif text-2xl font-semibold text-ink sm:text-3xl">
+              <h1 className="font-serif text-2xl font-semibold text-ink sm:text-4xl">
                 {brand.brand_name}
               </h1>
-              {brand.is_verified && (
-                <span className="inline-flex items-center gap-1 rounded bg-forest-light px-2.5 py-1 text-xs font-semibold text-forest">
+              {brand.is_verified ? (
+                <span className="inline-flex items-center gap-1 rounded bg-forest-light px-3 py-1 text-xs font-semibold text-forest">
                   <BadgeCheck className="h-3.5 w-3.5" />
                   Verified Artisan Studio
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded bg-gold-light px-3 py-1 text-xs font-semibold text-[#876423]">
+                  <Clock className="h-3.5 w-3.5" />
+                  Registered Studio (Verification in Progress)
                 </span>
               )}
             </div>
 
-            <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-ink-muted">
+            <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-ink-muted">
               <span className="inline-flex items-center gap-1">
-                <MapPin className="h-3.5 w-3.5" />
+                <MapPin className="h-3.5 w-3.5 text-terracotta" />
                 {brand.manufacturing_location}
               </span>
               {brand.craft_specialty && (
@@ -96,26 +101,28 @@ export default function BrandDetails() {
               )}
             </div>
 
-            <p className="mt-4 max-w-3xl whitespace-pre-line text-sm leading-relaxed text-ink">
+            <p className="mt-5 max-w-3xl whitespace-pre-line text-sm leading-relaxed text-ink sm:text-base">
               {brand.brand_description}
             </p>
-            <p className="mt-3 text-xs text-ink-muted">
+            <p className="mt-4 text-xs text-ink-muted">
               Lead Artisan: <span className="font-semibold text-ink">{brand.artisan_name}</span>
             </p>
           </div>
         </div>
       </div>
 
-      {/* Brand Products */}
-      <div className="mt-10">
+      {/* Studio Works */}
+      <div className="mt-12">
         <h2 className="font-serif text-2xl font-semibold text-ink">
           Handcrafted Works by {brand.brand_name} ({brand.products?.length || 0})
         </h2>
 
         {!brand.products || brand.products.length === 0 ? (
           <div className="card-surface mt-6 px-6 py-12 text-center">
-            <p className="text-sm text-ink-muted">
-              This brand has not published any available products yet.
+            <p className="text-sm font-medium text-ink">
+              {brand.is_verified
+                ? 'This studio has not published any available products yet.'
+                : 'This studio has registered on Varnika and will publish products once verification completes.'}
             </p>
           </div>
         ) : (

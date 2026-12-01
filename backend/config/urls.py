@@ -10,6 +10,7 @@ urlpatterns = [
     path('api/seller/', include('seller.urls')),
     path('api/buyer/', include('buyer.urls')),
     path('api/orders/', include('orders.urls')),
+    path('api/admin/', include('accounts.admin_urls')),
 ]
 
 if settings.DEBUG:

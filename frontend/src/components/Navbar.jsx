@@ -42,14 +42,13 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-ivory-border bg-white/95 backdrop-blur">
-      {/* Subtle Top Announcement Bar */}
+      {/* Top Announcement Bar */}
       <div className="bg-forest px-4 py-1.5 text-center text-xs font-medium text-ivory">
-        Complimentary shipping across India on orders above ₹2,000 &middot; Direct from Verified Artisan Studios
+        Complimentary shipping across India on orders above ₹2,000 &middot; Direct from Indian Artisan Studios
       </div>
 
       {/* Main Header Row */}
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
-        {/* Brand Logo */}
         <Link to="/" className="flex shrink-0 items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-md bg-terracotta font-serif text-lg font-bold text-white">
             V
@@ -84,12 +83,12 @@ export default function Navbar() {
           </button>
         </form>
 
-        {/* Right Action Icons (Wishlist, Cart, Account) */}
+        {/* Right Action Icons: Wishlist & Cart ONLY appear AFTER buyer login */}
         <div className="flex items-center gap-3 sm:gap-5">
-          {!isSeller && (
+          {isAuthenticated && isBuyer && (
             <>
               <Link
-                to={isAuthenticated && isBuyer ? '/buyer/wishlist' : '/login'}
+                to="/buyer/wishlist"
                 className="relative inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-terracotta"
                 title="Wishlist"
               >
@@ -103,7 +102,7 @@ export default function Navbar() {
               </Link>
 
               <Link
-                to={isAuthenticated && isBuyer ? '/buyer/cart' : '/login'}
+                to="/buyer/cart"
                 className="relative inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-terracotta"
                 title="Shopping Cart"
               >
@@ -145,6 +144,7 @@ export default function Navbar() {
                 type="button"
                 onClick={handleLogout}
                 className="inline-flex items-center gap-1 text-xs font-medium text-ink-muted hover:text-terracotta"
+                title="Sign Out"
               >
                 <LogOut className="h-4 w-4" />
               </button>
@@ -162,6 +162,7 @@ export default function Navbar() {
                 type="button"
                 onClick={handleLogout}
                 className="inline-flex items-center gap-1 text-xs font-medium text-ink-muted hover:text-terracotta"
+                title="Sign Out"
               >
                 <LogOut className="h-4 w-4" />
               </button>
@@ -180,7 +181,7 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Secondary Category & Storefront Navigation Row */}
+      {/* Secondary Storefront Navigation Row */}
       <nav className="hidden border-t border-ivory-border bg-ivory/70 md:block">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-7">
@@ -192,9 +193,6 @@ export default function Navbar() {
             </NavLink>
             <NavLink to="/categories" className={navLinkClass}>
               Categories
-            </NavLink>
-            <NavLink to="/collections" className={navLinkClass}>
-              Collections
             </NavLink>
             <NavLink to="/brands" className={navLinkClass}>
               Artisans &amp; Brands
@@ -226,10 +224,7 @@ export default function Navbar() {
               placeholder="Search handcrafted products..."
               className="w-full rounded-l-md border border-ivory-border px-3 py-2 text-sm"
             />
-            <button
-              type="submit"
-              className="rounded-r-md bg-terracotta px-3.5 text-white"
-            >
+            <button type="submit" className="rounded-r-md bg-terracotta px-3.5 text-white">
               <Search className="h-4 w-4" />
             </button>
           </form>
@@ -243,9 +238,6 @@ export default function Navbar() {
             </Link>
             <Link to="/categories" onClick={() => setMobileMenuOpen(false)} className="py-1 font-medium text-ink">
               Categories
-            </Link>
-            <Link to="/collections" onClick={() => setMobileMenuOpen(false)} className="py-1 font-medium text-ink">
-              Collections
             </Link>
             <Link to="/brands" onClick={() => setMobileMenuOpen(false)} className="py-1 font-medium text-ink">
               Artisans &amp; Brands

@@ -1,338 +1,341 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Compass, ShieldCheck, Sparkles, Truck } from 'lucide-react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  MapPin,
+  ShieldCheck,
+  Sparkles,
+  Store,
+} from 'lucide-react';
 import { productApi } from '../../../api/productApi';
+import { HERO_SHOWCASE_IMAGES, getCategoryMedia } from '../../../utils/craftMedia';
+import { resolveImageUrl } from '../../../utils/formatters';
 import ProductCard from '../../../components/ProductCard';
-import BrandCard from '../../../components/BrandCard';
-
-const CURATED_COLLECTIONS = [
-  {
-    slug: 'home-decor',
-    title: 'Handmade Home Decor',
-    subtitle: 'Hand-thrown ceramics, brass accents, and carved wooden pieces for warm living spaces.',
-    query: '?category=decor',
-  },
-  {
-    slug: 'traditional-pottery',
-    title: 'Traditional Pottery',
-    subtitle: 'Terracotta, blue pottery, and studio stoneware shaped on regional wheels.',
-    query: '?category=pottery',
-  },
-  {
-    slug: 'handwoven-textiles',
-    title: 'Handwoven Textiles',
-    subtitle: 'Loom-woven cottons, block-printed linens, and heirloom weaves from Indian clusters.',
-    query: '?category=textiles',
-  },
-  {
-    slug: 'artisan-jewellery',
-    title: 'Artisan Jewellery',
-    subtitle: 'Hand-forged brass, silver, and beadwork crafted in small batches.',
-    query: '?category=jewelry',
-  },
-];
+import Loading from '../../../components/Loading';
 
 export default function Home() {
-  const [featuredProducts, setFeaturedProducts] = useState([]);
-  const [newArrivals, setNewArrivals] = useState([]);
+  const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    productApi
-      .getProducts({ ordering: '-created_at' })
-      .then((res) => {
-        const items = res.data.results || res.data || [];
-        setNewArrivals(items.slice(0, 4));
-        setFeaturedProducts(items.slice(0, 8));
+    let active = true;
+    Promise.all([
+      productApi.list({ ordering: '-created_at' }).catch(() => ({ data: { results: [] } })),
+      productApi.getCategories().catch(() => ({ data: [] })),
+      productApi.getBrands().catch(() => ({ data: [] })),
+    ])
+      .then(([prodRes, catRes, brandRes]) => {
+        if (!active) return;
+        const prodList = Array.isArray(prodRes.data)
+          ? prodRes.data
+          : prodRes.data?.results || [];
+        setProducts(prodList.slice(0, 8));
+        setCategories(Array.isArray(catRes.data) ? catRes.data.slice(0, 8) : []);
+        const brandList = Array.isArray(brandRes.data)
+          ? brandRes.data
+          : brandRes.data?.results || [];
+        setBrands(brandList.slice(0, 6));
       })
-      .catch(() => {});
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
-    productApi
-      .getCategories()
-      .then((res) => setCategories(res.data || []))
-      .catch(() => {});
-
-    productApi
-      .getBrands()
-      .then((res) => setBrands((res.data || []).slice(0, 3)))
-      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
-    <div>
-      {/* Editorial E-Commerce Hero */}
-      <section className="border-b border-ivory-border bg-ivory-dark/70">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
-          <div className="lg:col-span-7">
-            <p className="text-xs font-semibold uppercase tracking-widest text-terracotta">
-              Authentic Indian Handicrafts &middot; Direct From Studios
+    <div className="bg-ivory text-ink">
+      {/* Hero Banner */}
+      <section className="border-b border-ivory-border bg-gradient-to-b from-[#F4EDE2] to-ivory">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
+          <div className="lg:col-span-6">
+            <p className="inline-flex items-center gap-2 rounded-full border border-ivory-border bg-white px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-terracotta">
+              <Sparkles className="h-3.5 w-3.5" />
+              Direct From Verified Craft Studios
             </p>
-            <h1 className="mt-3 font-serif text-3xl font-semibold leading-tight text-ink sm:text-5xl">
-              Heirloom Indian crafts, made by independent hands and delivered to your home.
+            <h1 className="mt-5 font-serif text-4xl font-semibold leading-tight text-ink sm:text-5xl lg:text-[54px]">
+              Heirloom Indian Craftsmanship for Thoughtful Homes.
             </h1>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
-              Shop wheel-thrown pottery, handloom textiles, hammered brassware, and carved woodwork
-              directly from verified artisan workshops across India.
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
+              Discover wheel-thrown pottery, handloom weaves, hammered kansa bronze, and carved
+              teak created in small batches by verified studios across India.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3.5">
-              <Link to="/shop" className="btn-primary px-6 py-3">
-                <Compass className="h-4 w-4" />
-                Shop Now
+
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <Link to="/shop" className="btn-primary px-7 py-3.5 text-sm">
+                Explore Marketplace
+                <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link to="/categories" className="btn-secondary px-6 py-3">
-                Explore Categories
+              <Link to="/brands" className="btn-secondary px-7 py-3.5 text-sm">
+                Browse Verified Brands
               </Link>
+            </div>
+
+            <div className="mt-10 grid grid-cols-3 gap-6 border-t border-ivory-border pt-6">
+              <div>
+                <p className="font-serif text-2xl font-semibold text-ink">100%</p>
+                <p className="mt-0.5 text-xs text-ink-muted">Studio-Verified Brands</p>
+              </div>
+              <div>
+                <p className="font-serif text-2xl font-semibold text-ink">Direct</p>
+                <p className="mt-0.5 text-xs text-ink-muted">Zero Middleman Markup</p>
+              </div>
+              <div>
+                <p className="font-serif text-2xl font-semibold text-ink">Bespoke</p>
+                <p className="mt-0.5 text-xs text-ink-muted">Custom Studio Commissions</p>
+              </div>
             </div>
           </div>
 
-          {/* Highlighted Craft Card */}
-          <div className="lg:col-span-5">
-            <div className="card-surface space-y-5 p-6 sm:p-8">
-              <p className="text-xs font-semibold uppercase tracking-widest text-forest">
-                Why Collectors Shop on Varnika
-              </p>
-              <div className="space-y-4">
-                <div className="flex items-start gap-3">
-                  <span className="rounded-md bg-terracotta-light p-2 text-terracotta">
-                    <ShieldCheck className="h-5 w-5" />
-                  </span>
-                  <div>
-                    <h2 className="font-serif text-base font-semibold text-ink">
-                      Verified Artisan Studios
-                    </h2>
-                    <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
-                      Every brand undergoes manual workshop verification before publishing products.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <span className="rounded-md bg-forest-light p-2 text-forest">
-                    <Sparkles className="h-5 w-5" />
-                  </span>
-                  <div>
-                    <h2 className="font-serif text-base font-semibold text-ink">
-                      Transparent Provenance
-                    </h2>
-                    <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
-                      See exact materials, craft techniques, dimensions, and the maker behind every piece.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <span className="rounded-md bg-gold-light p-2 text-[#876423]">
-                    <Truck className="h-5 w-5" />
-                  </span>
-                  <div>
-                    <h2 className="font-serif text-base font-semibold text-ink">
-                      Direct Workshop Fulfillment
-                    </h2>
-                    <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
-                      Orders go straight to the artisan studio with live status updates from packing to delivery.
-                    </p>
-                  </div>
-                </div>
+          <div className="lg:col-span-6">
+            <div className="relative mx-auto max-w-lg">
+              <div className="overflow-hidden rounded-t-full border-4 border-white bg-ivory-dark shadow-xl">
+                <img
+                  src={HERO_SHOWCASE_IMAGES.mainArch}
+                  alt="Handcrafted Indian pottery and artisan vessels"
+                  className="h-[440px] w-full object-cover sm:h-[500px]"
+                />
+              </div>
+              <div className="card-surface -mt-12 mr-4 ml-auto max-w-xs p-4 sm:mr-0">
+                <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-forest">
+                  <ShieldCheck className="h-4 w-4" />
+                  Authenticated Provenance
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                  Every studio on Varnika undergoes workshop and identity verification before
+                  listing handcrafted editions.
+                </p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Shop by Category */}
-      <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
-        <div className="flex items-end justify-between">
+      {/* Staggered Craft Strip */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-terracotta">
-              Craft Traditions
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta">
+              Regional Craft Traditions
             </p>
-            <h2 className="mt-1 font-serif text-2xl font-semibold text-ink">Shop by Category</h2>
+            <h2 className="mt-1.5 font-serif text-3xl font-semibold text-ink">
+              Curated by Material &amp; Discipline
+            </h2>
           </div>
           <Link
             to="/categories"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-forest hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:underline"
           >
-            All Categories
+            View All Craft Categories
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
-        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {categories.slice(0, 6).map((cat) => (
+        <div className="mt-8 grid grid-cols-1 items-end gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {HERO_SHOWCASE_IMAGES.staggeredStrip.map((item) => (
             <Link
-              key={cat.value}
-              to={`/shop?category=${cat.value}`}
-              className="card-surface group flex flex-col justify-between p-4 transition-colors hover:border-terracotta"
+              key={item.category}
+              to={`/shop?category=${item.category}`}
+              className="group relative overflow-hidden rounded-xl border border-ivory-border bg-white shadow-sm"
             >
-              <span className="font-serif text-base font-semibold text-ink group-hover:text-terracotta">
-                {cat.label}
-              </span>
-              <span className="mt-3 text-xs font-medium text-ink-muted">
-                {cat.product_count} item{cat.product_count === 1 ? '' : 's'} &rarr;
-              </span>
+              <img
+                src={item.image}
+                alt={item.title}
+                className={`${item.heightClass} w-full object-cover transition-transform duration-500 group-hover:scale-105`}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+              <div className="absolute right-4 bottom-4 left-4 text-white">
+                <p className="text-[11px] font-semibold uppercase tracking-widest text-gold-light">
+                  {item.subtitle}
+                </p>
+                <h3 className="mt-0.5 font-serif text-xl font-semibold">{item.title}</h3>
+              </div>
             </Link>
           ))}
         </div>
+
+        {categories.length > 0 && (
+          <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+            {categories.map((cat) => {
+              const media = getCategoryMedia(cat.value);
+              return (
+                <Link
+                  key={cat.value}
+                  to={`/shop?category=${cat.value}`}
+                  className="card-surface flex flex-col items-center p-3 text-center transition-all hover:-translate-y-0.5 hover:border-terracotta"
+                >
+                  <img
+                    src={media.image}
+                    alt={cat.label}
+                    className="h-12 w-12 rounded-full object-cover"
+                  />
+                  <span className="mt-2 line-clamp-1 text-xs font-semibold text-ink">
+                    {cat.label}
+                  </span>
+                  <span className="text-[11px] text-ink-muted">{cat.count} items</span>
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </section>
 
-      {/* Featured Handcrafted Products */}
-      <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
-        <div className="flex items-end justify-between">
+      {/* Featured Handcrafted Works */}
+      <section className="border-y border-ivory-border bg-white/60 py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta">
+                Curated From Studios
+              </p>
+              <h2 className="mt-1.5 font-serif text-3xl font-semibold text-ink">
+                Featured Handcrafted Works
+              </h2>
+            </div>
+            <Link
+              to="/shop"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:underline"
+            >
+              Browse Full Shop
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          {loading ? (
+            <div className="mt-8">
+              <Loading text="Loading curated works..." />
+            </div>
+          ) : products.length === 0 ? (
+            <div className="card-surface mt-8 p-12 text-center">
+              <p className="font-serif text-lg font-medium text-ink">
+                No approved studio products are published yet.
+              </p>
+              <p className="mt-1 text-sm text-ink-muted">
+                Verified brands can publish handcrafted works directly from their Seller Studio.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {products.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Verified Craft Brands (Brand-Only Identity, No Individual Artisan Names) */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-terracotta">
-              Curated Selection
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-forest">
+              Authenticated Workshops
             </p>
-            <h2 className="mt-1 font-serif text-2xl font-semibold text-ink">Featured Products</h2>
+            <h2 className="mt-1.5 font-serif text-3xl font-semibold text-ink">
+              Verified Craft Brands
+            </h2>
           </div>
           <Link
-            to="/shop"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-forest hover:underline"
+            to="/brands"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-terracotta hover:underline"
           >
-            Shop All
+            Explore All Brands
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
-        {featuredProducts.length === 0 ? (
-          <div className="card-surface mt-6 px-6 py-12 text-center">
-            <p className="text-sm font-medium text-ink">
-              No approved artisan products are published yet.
-            </p>
-            <p className="mt-1 text-xs text-ink-muted">
-              Approved sellers can add handcrafted works from their Seller Studio.
-            </p>
+        {brands.length === 0 ? (
+          <div className="card-surface mt-8 p-10 text-center text-sm text-ink-muted">
+            Verified craft brands will appear here once approved.
           </div>
         ) : (
-          <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
+          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {brands.map((brand) => (
+              <Link
+                key={brand.id}
+                to={`/brands/${brand.id}`}
+                className="card-surface group flex flex-col justify-between p-6 transition-all hover:-translate-y-0.5 hover:border-forest hover:shadow-md"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    {brand.brand_logo ? (
+                      <img
+                        src={resolveImageUrl(brand.brand_logo)}
+                        alt={brand.brand_name}
+                        className="h-14 w-14 rounded-full border border-ivory-border object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-forest-light font-serif text-xl font-bold text-forest">
+                        {brand.brand_name?.charAt(0) || 'V'}
+                      </div>
+                    )}
+
+                    {brand.is_verified && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-forest-light px-3 py-1 text-xs font-semibold text-forest">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        Verified Brand
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 className="mt-4 font-serif text-xl font-semibold text-ink group-hover:text-terracotta">
+                    {brand.brand_name}
+                  </h3>
+                  <p className="mt-1 text-xs font-semibold text-forest">{brand.craft_specialty}</p>
+                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-ink-muted">
+                    {brand.brand_description}
+                  </p>
+                </div>
+
+                <div className="mt-4 flex items-center justify-between border-t border-ivory-border pt-3 text-xs text-ink-muted">
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin className="h-3.5 w-3.5 text-terracotta" />
+                    {brand.manufacturing_location}
+                  </span>
+                  <span className="font-semibold text-ink">
+                    {brand.product_count ?? 0} works
+                  </span>
+                </div>
+              </Link>
             ))}
           </div>
         )}
       </section>
 
-      {/* Curated Collections */}
-      <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
-        <div className="flex items-end justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-terracotta">
-              Themed Edits
+      {/* Studio Philosophy & Seller Onboarding Banner */}
+      <section className="border-t border-ivory-border bg-[#F4EDE2] py-16">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+          <div className="lg:col-span-5">
+            <img
+              src={HERO_SHOWCASE_IMAGES.artisanStudio}
+              alt="Indian craft workshop studio"
+              className="h-80 w-full rounded-2xl border-4 border-white object-cover shadow-md"
+            />
+          </div>
+          <div className="lg:col-span-7">
+            <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-forest">
+              <Store className="h-4 w-4" />
+              For Independent Studios &amp; Craft Collectives
             </p>
-            <h2 className="mt-1 font-serif text-2xl font-semibold text-ink">
-              Curated Collections
+            <h2 className="mt-2 font-serif text-3xl font-semibold text-ink">
+              Partner With Varnika to Reach Discerning Collectors
             </h2>
-          </div>
-          <Link
-            to="/collections"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-forest hover:underline"
-          >
-            View All Collections
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {CURATED_COLLECTIONS.map((col) => (
-            <Link
-              key={col.slug}
-              to={`/shop${col.query}`}
-              className="card-surface group flex flex-col justify-between p-6 transition-shadow hover:shadow-md"
-            >
-              <div>
-                <h3 className="font-serif text-lg font-semibold text-ink group-hover:text-terracotta">
-                  {col.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-muted">{col.subtitle}</p>
-              </div>
-              <span className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-forest">
-                Explore Collection
-                <ArrowRight className="h-3.5 w-3.5" />
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* New Arrivals */}
-      {newArrivals.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
-          <div className="flex items-end justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-terracotta">
-                Fresh From the Workshop
-              </p>
-              <h2 className="mt-1 font-serif text-2xl font-semibold text-ink">New Arrivals</h2>
-            </div>
-            <Link
-              to="/shop?ordering=-created_at"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-forest hover:underline"
-            >
-              View Latest
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-          <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {newArrivals.map((product) => (
-              <ProductCard key={`new-${product.id}`} product={product} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Explore Artisan Brands */}
-      {brands.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
-          <div className="flex items-end justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-terracotta">
-                Verified Studios
-              </p>
-              <h2 className="mt-1 font-serif text-2xl font-semibold text-ink">
-                Explore Artisan Brands
-              </h2>
-            </div>
-            <Link
-              to="/brands"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-forest hover:underline"
-            >
-              All Brands
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {brands.map((brand) => (
-              <BrandCard key={brand.id} brand={brand} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Brand Story Banner */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="rounded-lg border border-ivory-border bg-forest px-6 py-12 text-ivory sm:px-12">
-          <div className="max-w-3xl">
-            <p className="text-xs font-semibold uppercase tracking-widest text-gold-light">
-              Our Craft Manifesto
+            <p className="mt-3 text-sm leading-relaxed text-ink-muted sm:text-base">
+              We verify every studio&apos;s craft authenticity and workshop heritage so buyers can
+              collect directly from your brand with complete trust. Apply to open your dedicated
+              Seller Studio.
             </p>
-            <h2 className="mt-2 font-serif text-2xl font-semibold sm:text-3xl">
-              Preserving living Indian craft traditions through fair, direct commerce.
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-ivory/85 sm:text-base">
-              Varnika was created so independent potters, weavers, metalworkers, and studio brands
-              can showcase their craft with complete transparency—telling the story of their
-              materials and techniques while buyers shop with confidence.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link to="/about" className="btn-primary">
-                Read Our Story
+            <div className="mt-6 flex flex-wrap gap-4">
+              <Link to="/sell" className="btn-forest px-6 py-3 text-sm">
+                Apply to Sell on Varnika
               </Link>
-              <Link
-                to="/sell"
-                className="inline-flex items-center justify-center rounded-md border border-ivory/30 px-4 py-2.5 text-sm font-semibold text-ivory hover:bg-white/10"
-              >
-                Apply as an Artisan Brand
+              <Link to="/about" className="btn-secondary px-6 py-3 text-sm">
+                Read Our Craft Charter
               </Link>
             </div>
           </div>

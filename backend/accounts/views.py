@@ -77,3 +77,39 @@ class ChangePasswordView(APIView):
         request.user.set_password(serializer.validated_data['new_password'])
         request.user.save()
         return Response({'detail': 'Password updated successfully.'}, status=status.HTTP_200_OK)
+
+    from django.contrib.auth.password_validation import validate_password
+from .models import User
+
+
+class ForgotPasswordResetView(APIView):
+    """Allow users to reset password by verifying their registered email & phone number."""
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        email = request.data.get('email', '').strip().lower()
+        phone = request.data.get('phone', '').strip()
+        new_password = request.data.get('new_password', '')
+
+        if not email or not phone or not new_password:
+            return Response(
+                {'detail': 'Please provide your registered email, phone number, and new password.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            user = User.objects.get(email=email, phone=phone)
+        except User.DoesNotExist:
+            return Response(
+                {'detail': 'No account matched that email and phone number combination.'},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        try:
+            validate_password(new_password, user=user)
+        except Exception as exc:
+            return Response({'detail': list(exc.messages)[0]}, status=status.HTTP_400_BAD_REQUEST)
+
+        user.set_password(new_password)
+        user.save()
+        return Response({'detail': 'Password reset successfully. You can now sign in.'})

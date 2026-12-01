@@ -27,8 +27,8 @@ export default function Footer() {
               <span className="font-serif text-xl font-semibold text-ink">Varnika</span>
             </Link>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink-muted">
-              An Indian artisan marketplace connecting verified regional craft studios directly
-              with thoughtful homes and collectors.
+              An Indian artisan marketplace connecting regional craft studios directly with
+              thoughtful homes and collectors.
             </p>
 
             <div className="mt-6">
@@ -70,17 +70,17 @@ export default function Footer() {
               </li>
               <li>
                 <Link to="/categories" className="hover:text-terracotta">
-                  Categories
-                </Link>
-              </li>
-              <li>
-                <Link to="/collections" className="hover:text-terracotta">
-                  Curated Collections
+                  Craft Categories
                 </Link>
               </li>
               <li>
                 <Link to="/brands" className="hover:text-terracotta">
                   Artisans &amp; Brands
+                </Link>
+              </li>
+              <li>
+                <Link to="/shop?discounted=true" className="hover:text-terracotta">
+                  Artisan Offers
                 </Link>
               </li>
             </ul>
@@ -144,6 +144,11 @@ export default function Footer() {
                   Sell on Varnika &rarr;
                 </Link>
               </li>
+              <li>
+  <Link to="/admin/login" className="text-ink-muted hover:text-forest">
+    Admin &amp; Curation Portal
+  </Link>
+</li>
             </ul>
           </div>
         </div>

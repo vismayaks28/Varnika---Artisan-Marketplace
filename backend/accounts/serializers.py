@@ -103,6 +103,7 @@ class PublicBrandSerializer(serializers.ModelSerializer):
 class UserSerializer(serializers.ModelSerializer):
     full_name = serializers.SerializerMethodField()
     seller_profile = SellerProfilePrivateSerializer(read_only=True)
+    role = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -124,6 +125,11 @@ class UserSerializer(serializers.ModelSerializer):
 
     def get_full_name(self, obj):
         return obj.get_full_name().strip() or obj.email
+
+    def get_role(self, obj):
+        if obj.role == 'admin' or obj.is_superuser or obj.is_staff:
+            return 'admin'
+        return obj.role
 
 
 class BuyerRegisterSerializer(serializers.ModelSerializer):
@@ -159,7 +165,6 @@ class BuyerRegisterSerializer(serializers.ModelSerializer):
 
 
 class SellerApplicationSerializer(serializers.Serializer):
-    # Personal details
     first_name = serializers.CharField(max_length=150)
     last_name = serializers.CharField(max_length=150)
     email = serializers.EmailField()
@@ -170,7 +175,6 @@ class SellerApplicationSerializer(serializers.Serializer):
     state = serializers.CharField(max_length=100)
     pincode = serializers.CharField(max_length=12)
 
-    # Brand details
     brand_name = serializers.CharField(max_length=150)
     brand_logo = serializers.ImageField(required=False, allow_null=True)
     brand_description = serializers.CharField()
@@ -180,7 +184,6 @@ class SellerApplicationSerializer(serializers.Serializer):
     years_of_experience = serializers.IntegerField(required=False, allow_null=True, min_value=0)
     website_or_social = serializers.URLField(required=False, allow_blank=True, default='')
 
-    # Verification documents
     identity_document = serializers.FileField(required=True)
     workshop_evidence = serializers.FileField(required=False, allow_null=True)
     additional_notes = serializers.CharField(required=False, allow_blank=True, default='')
@@ -250,7 +253,7 @@ class LoginSerializer(serializers.Serializer):
     email = serializers.EmailField()
     password = serializers.CharField(write_only=True)
     expected_role = serializers.ChoiceField(
-        choices=[User.Role.BUYER, User.Role.SELLER],
+        choices=[User.Role.BUYER, User.Role.SELLER, User.Role.ADMIN],
         required=False,
     )
 
@@ -264,7 +267,15 @@ class LoginSerializer(serializers.Serializer):
             raise serializers.ValidationError({'non_field_errors': ['Invalid email or password.']})
         if not user.is_active:
             raise serializers.ValidationError({'non_field_errors': ['This account has been deactivated.']})
-        if expected_role and user.role != expected_role:
+
+        is_admin = bool(user.role == User.Role.ADMIN or user.is_superuser or user.is_staff)
+
+        if expected_role == User.Role.ADMIN:
+            if not is_admin:
+                raise serializers.ValidationError(
+                    {'non_field_errors': ['This login portal is for Varnika Administrator accounts only.']}
+                )
+        elif expected_role and user.role != expected_role:
             role_label = 'Artisan / Seller' if expected_role == User.Role.SELLER else 'Buyer'
             raise serializers.ValidationError(
                 {'non_field_errors': [f'This login portal is for {role_label} accounts only.']}

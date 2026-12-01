@@ -3,23 +3,8 @@ from rest_framework.views import exception_handler
 
 def custom_exception_handler(exc, context):
     response = exception_handler(exc, context)
-
-    if response is not None:
-        custom_data = {
-            'detail': 'Request could not be processed.',
-            'errors': {}
-        }
-
-        if isinstance(response.data, dict):
-            if 'detail' in response.data and len(response.data) == 1:
-                custom_data['detail'] = str(response.data['detail'])
-            else:
-                custom_data['detail'] = 'Validation failed. Please check the highlighted fields.'
-                custom_data['errors'] = response.data
-        elif isinstance(response.data, list):
-            custom_data['detail'] = str(response.data[0]) if response.data else 'Invalid request.'
-            custom_data['errors'] = {'non_field_errors': response.data}
-
-        response.data = custom_data
-
+    if response is not None and isinstance(response.data, dict):
+        if 'detail' not in response.data and 'non_field_errors' in response.data:
+            errors = response.data['non_field_errors']
+            response.data['detail'] = errors[0] if isinstance(errors, list) and errors else str(errors)
     return response

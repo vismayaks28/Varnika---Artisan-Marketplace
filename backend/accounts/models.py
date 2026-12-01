@@ -37,6 +37,7 @@ class User(AbstractUser):
     class Role(models.TextChoices):
         SELLER = 'seller', 'Seller'
         BUYER = 'buyer', 'Buyer'
+        ADMIN = 'admin', 'Admin'
 
     username = None
     email = models.EmailField('email address', unique=True)
@@ -117,3 +118,7 @@ class SellerProfile(models.Model):
 
     def __str__(self):
         return f"{self.brand_name} ({self.user.email}) - {self.verification_status}"
+
+    @property
+    def is_platform_admin(self):
+        return self.role == self.Role.ADMIN or self.is_superuser or self.is_staff

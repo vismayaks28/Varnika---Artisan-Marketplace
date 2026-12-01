@@ -2,13 +2,13 @@ import { createBrowserRouter, Navigate } from 'react-router-dom';
 import PublicLayout from '../layouts/PublicLayout';
 import SellerLayout from '../layouts/SellerLayout';
 import BuyerLayout from '../layouts/BuyerLayout';
+import AdminLayout from '../layouts/AdminLayout';
 import ProtectedRoute from '../components/ProtectedRoute';
 
 // Public Storefront & Policy Pages
 import Home from '../features/public/pages/Home';
 import Shop from '../features/public/pages/Shop';
 import Categories from '../features/public/pages/Categories';
-import Collections from '../features/public/pages/Collections';
 import Brands from '../features/public/pages/Brands';
 import BrandDetails from '../features/public/pages/BrandDetails';
 import ProductDetails from '../features/public/pages/ProductDetails';
@@ -20,9 +20,10 @@ import FAQ from '../features/public/pages/FAQ';
 import PrivacyPolicy from '../features/public/pages/PrivacyPolicy';
 import TermsOfService from '../features/public/pages/TermsOfService';
 
-// Separate Buyer & Seller Auth Pages
+// Auth Pages
 import Login from '../features/auth/Login';
 import Register from '../features/auth/Register';
+import ForgotPassword from '../features/auth/ForgotPassword';
 import SellLanding from '../features/auth/SellLanding';
 import SellerLogin from '../features/auth/SellerLogin';
 import SellerApply from '../features/auth/SellerApply';
@@ -49,6 +50,13 @@ import OrderDetails from '../features/buyer/pages/OrderDetails';
 import BuyerEnquiries from '../features/buyer/pages/BuyerEnquiries';
 import BuyerProfile from '../features/buyer/pages/BuyerProfile';
 
+// Admin Governance Pages
+import AdminLogin from '../features/admin/pages/AdminLogin';
+import AdminDashboard from '../features/admin/pages/AdminDashboard';
+import AdminSellers from '../features/admin/pages/AdminSellers';
+import AdminEnquiries from '../features/admin/pages/AdminEnquiries';
+import AdminOrders from '../features/admin/pages/AdminOrders';
+import AdminCatalog from '../features/admin/pages/AdminCatalog';
 export const router = createBrowserRouter([
   {
     element: <PublicLayout />,
@@ -57,7 +65,7 @@ export const router = createBrowserRouter([
       { path: '/shop', element: <Shop /> },
       { path: '/marketplace', element: <Navigate to="/shop" replace /> },
       { path: '/categories', element: <Categories /> },
-      { path: '/collections', element: <Collections /> },
+      { path: '/collections', element: <Navigate to="/categories" replace /> },
       { path: '/brands', element: <Brands /> },
       { path: '/brands/:id', element: <BrandDetails /> },
       { path: '/products/:id', element: <ProductDetails /> },
@@ -70,9 +78,27 @@ export const router = createBrowserRouter([
       { path: '/terms', element: <TermsOfService /> },
       { path: '/login', element: <Login /> },
       { path: '/register', element: <Register /> },
+      { path: '/forgot-password', element: <ForgotPassword /> },
       { path: '/sell', element: <SellLanding /> },
       { path: '/seller/login', element: <SellerLogin /> },
       { path: '/seller/apply', element: <SellerApply /> },
+      { path: '/admin/login', element: <AdminLogin /> },
+    ],
+  },
+  {
+    path: '/admin',
+    element: (
+      <ProtectedRoute allowedRole="admin">
+        <AdminLayout />
+      </ProtectedRoute>
+    ),
+    children: [
+      { index: true, element: <Navigate to="/admin/dashboard" replace /> },
+      { path: 'dashboard', element: <AdminDashboard /> },
+      { path: 'sellers', element: <AdminSellers /> },
+      { path: 'enquiries', element: <AdminEnquiries /> },
+      { path: 'orders', element: <AdminOrders /> },
+      { path: 'catalog', element: <AdminCatalog/> },
     ],
   },
   {
